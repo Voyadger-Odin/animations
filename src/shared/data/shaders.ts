@@ -1,3 +1,8 @@
+import SHADER1 from './shaders/shader-1';
+import SHADER2 from './shaders/shader-2';
+import SHADER3 from './shaders/shader-3';
+import SHADER4 from './shaders/shader-4';
+
 export type TShaders = {
   name: string;
   shader: string;
@@ -6,18 +11,18 @@ export type TShaders = {
 export const SHADERS_LIST: TShaders[] = [
   {
     name: 'Palm',
-    shader: '/shaders/shader-1.txt',
+    shader: SHADER1,
   },
   {
     name: 'Waves',
-    shader: '/shaders/shader-2.txt',
+    shader: SHADER2,
   },
   {
     name: 'Drop lines',
-    shader: '/shaders/shader-3.txt',
+    shader: SHADER3,
   },
   {
     name: 'Microwaves',
-    shader: '/shaders/shader-4.txt',
+    shader: SHADER4,
   },
 ];

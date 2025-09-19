@@ -1,3 +1,4 @@
+export default `
 precision mediump float;
 uniform vec2 iResolution;
 uniform float iTime;
@@ -135,3 +136,4 @@ void main() {
     mainImage(color, fragCoord);
     gl_FragColor = color;
 }
+`;
