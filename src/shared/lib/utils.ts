@@ -68,7 +68,7 @@ export const hexToRgb = (hex: string): RGB | null => {
 };
 
 // Загрузка JSON-файла из public/
-export const loadLocalData = async (path: string): Promise<any> => {
+export const loadLocalData = async (path: string): Promise<string> => {
   const response = await fetch(path); // должен быть в public/
   return await response.text();
 };

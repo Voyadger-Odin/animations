@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 
-import { RGB } from '@/shared/lib/types';
 import { hexToRgb } from '@/shared/lib/utils';
 
 import { IBuffers, initBuffers, initShaderProgram } from '../lib/utils';
