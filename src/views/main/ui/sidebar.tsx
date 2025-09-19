@@ -1,8 +1,8 @@
-import { Dispatch, SetStateAction, useEffect, useState } from 'react';
+import { Dispatch, SetStateAction, useState } from 'react';
 import { HexColorPicker } from 'react-colorful';
 
 import { SHADERS_LIST, TShaders } from '@/shared/data/shaders';
-import { cn, hexToRgb, loadLocalData } from '@/shared/lib/utils';
+import { cn } from '@/shared/lib/utils';
 import {
   Accordion,
   AccordionContent,
@@ -18,25 +18,14 @@ import { CodeEditor } from '@/widgets/code-editor';
 
 const ShaderTemplateItem = ({
   shader,
-  shaderData,
   setShaderData,
   mainColor,
-  setMainColor,
 }: {
   shader: TShaders;
-  shaderData: string;
   setShaderData: Dispatch<SetStateAction<string>>;
   mainColor: string;
-  setMainColor: Dispatch<SetStateAction<string>>;
 }) => {
   const [isHovered, setIsHovered] = useState(false);
-  const [selfShaderData, setSelfShaderData] = useState('');
-
-  useEffect(() => {
-    loadLocalData(shader.shader).then((data) => {
-      setSelfShaderData(data);
-    });
-  }, [shader]);
 
   return (
     <div
@@ -46,16 +35,14 @@ const ShaderTemplateItem = ({
         'transition cursor-pointer hover:border-[#fff2] hover:scale-105',
       )}
       onClick={() => {
-        loadLocalData(shader.shader).then((data) => {
-          setShaderData(data);
-        });
+        setShaderData(shader.shader);
       }}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
       <div className={'aspect-square rounded-md'}>
         <ShaderCanvas
-          shaderData={selfShaderData}
+          shaderData={shader.shader}
           inputProps={{
             mainColor: mainColor,
           }}
@@ -106,10 +93,8 @@ export const Sidebar = ({
                   <ShaderTemplateItem
                     key={index}
                     shader={shader}
-                    shaderData={shaderData}
                     setShaderData={setShaderData}
                     mainColor={mainColor}
-                    setMainColor={setMainColor}
                   />
                 );
               })}
