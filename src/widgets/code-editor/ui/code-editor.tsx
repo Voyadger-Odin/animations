@@ -48,6 +48,7 @@ export const CodeEditor = ({
   return (
     <CodeMirror
       theme={'dark'}
+      className={'w-fit'}
       value={initialValue}
       onChange={onChange}
       extensions={[

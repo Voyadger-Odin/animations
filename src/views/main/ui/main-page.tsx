@@ -17,9 +17,9 @@ import {
   ResizablePanelGroup,
 } from '@/shared/ui/resizable';
 import { ShaderCanvas } from '@/widgets/canvas';
+import { Sidebar } from '@/widgets/sidebar';
 
 import { Menu, MenuButton, Separator } from '../../../widgets/menu';
-import { Sidebar } from './sidebar';
 
 const Layout = ({
   variant,
