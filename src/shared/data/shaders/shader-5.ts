@@ -2,16 +2,23 @@
 import { IShaderInput } from '@/entities/shader-input';
 
 export const SHADER_CODE: string = `
-
 precision mediump float;
-uniform vec3 mainColor;
+varying vec2 vTextureCoord;
 uniform vec2 iResolution;
 uniform float iTime;
+uniform float iSpeed;
 uniform vec2 iMouse;
-uniform bool hasActiveReminders;
-uniform bool hasUpcomingReminders;
-uniform bool disableCenterDimming;
-varying vec2 vTextureCoord;
+uniform vec2 iDrag;
+
+uniform vec3 iMainColor;
+uniform vec3 iColor2;
+uniform vec3 iColor3;
+uniform vec3 iColor4;
+
+uniform float iData1;
+uniform float iData2;
+uniform float iData3;
+uniform float iData4;
 
 
 // Смешивание цветов
@@ -24,7 +31,8 @@ void main() {
   uv.x *= iResolution.x / iResolution.y; // Коррекция соотношения сторон
 
   // Центр ведёт себя как мышь или середина
-  vec2 center = iMouse;
+  vec2 center = iDrag / iResolution.xy;
+  center.y =  1. - center.y;
 
   float dist = distance(uv, center);
 
@@ -38,7 +46,7 @@ void main() {
 
   // Интерполяция цветов
   vec3 color = mix(colorA, colorB, falloff * wave);
-  color = mainColor * falloff * wave;
+  color = iMainColor * falloff * wave;
 
   // Лёгкое свечение в центре
   float glow = 0.05 / (dist * dist * 5.0 + 0.01);
@@ -46,7 +54,6 @@ void main() {
 
   gl_FragColor = vec4(color, 1.0);
 }
-
 `;
 
 export const SHADER_INPUT: IShaderInput = {

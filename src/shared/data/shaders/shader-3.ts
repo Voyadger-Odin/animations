@@ -2,12 +2,22 @@
 import { IShaderInput } from '@/entities/shader-input';
 
 export const SHADER_CODE: string = `
-
 precision mediump float;
+varying vec2 vTextureCoord;
 uniform vec2 iResolution;
 uniform float iTime;
+uniform float iSpeed;
 uniform vec2 iMouse;
-varying vec2 vTextureCoord;
+
+uniform vec3 iMainColor;
+uniform vec3 iColor2;
+uniform vec3 iColor3;
+uniform vec3 iColor4;
+
+uniform float iData1;
+uniform float iData2;
+uniform float iData3;
+uniform float iData4;
 
 void mainImage(out vec4 O, in vec2 fragCoord) {
   O = vec4(0.0, 0.0, 0.0, 1.0);
