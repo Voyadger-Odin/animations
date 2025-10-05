@@ -1,19 +1,20 @@
-import { Dispatch, SetStateAction, useState } from 'react';
+import { useState } from 'react';
 
+import { shaderCodeStore } from '@/entities/shader-code';
+import { shaderInputStore } from '@/entities/shader-input';
 import { SHADERS_LIST, TShaders } from '@/shared/data/shaders';
+import { useAppDispatch } from '@/shared/lib/redux';
 import { cn } from '@/shared/lib/utils';
 import { ShaderCanvas } from '@/widgets/canvas';
 
-const ShaderTemplateItem = ({
-  shader,
-  setShaderData,
-  mainColor,
-}: {
-  shader: TShaders;
-  setShaderData: Dispatch<SetStateAction<string>>;
-  mainColor: string;
-}) => {
+const ShaderTemplateItem = ({ shader }: { shader: TShaders }) => {
+  const dispatch = useAppDispatch();
   const [isHovered, setIsHovered] = useState(false);
+
+  const handlerClickItem = (shader: TShaders) => {
+    dispatch(shaderCodeStore.thunks.setShaderCode(shader.shader));
+    dispatch(shaderInputStore.thunks.setInputs(shader.shaderInput));
+  };
 
   return (
     <div
@@ -23,7 +24,7 @@ const ShaderTemplateItem = ({
         'transition cursor-pointer hover:border-[#fff2] hover:scale-105',
       )}
       onClick={() => {
-        setShaderData(shader.shader);
+        handlerClickItem(shader);
       }}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
@@ -31,12 +32,8 @@ const ShaderTemplateItem = ({
       <div className={'aspect-square rounded-md'}>
         <ShaderCanvas
           shaderData={shader.shader}
-          inputProps={{
-            mainColor: mainColor,
-          }}
+          shaderInputs={shader.shaderInput}
           size={1000}
-          hasActiveReminders={false}
-          hasUpcomingReminders={false}
           className={''}
           isRunning={isHovered}
         />
@@ -46,23 +43,11 @@ const ShaderTemplateItem = ({
   );
 };
 
-interface SamplesTabProps {
-  setShaderData: Dispatch<SetStateAction<string>>;
-  mainColor: string;
-}
-
-export const SamplesTab = ({ setShaderData, mainColor }: SamplesTabProps) => {
+export const SamplesTab = () => {
   return (
     <div className="grid grid-cols-3 gap-4 p-4">
       {SHADERS_LIST.map((shader, index) => {
-        return (
-          <ShaderTemplateItem
-            key={index}
-            shader={shader}
-            setShaderData={setShaderData}
-            mainColor={mainColor}
-          />
-        );
+        return <ShaderTemplateItem key={index} shader={shader} />;
       })}
     </div>
   );

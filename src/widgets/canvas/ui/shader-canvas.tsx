@@ -1,22 +1,17 @@
 import { useEffect, useRef, useState } from 'react';
 
+import { IShaderInput } from '@/entities/shader-input';
 import { hexToRgb } from '@/shared/lib/utils';
 
 import { IBuffers, initBuffers, initShaderProgram } from '../lib/utils';
 
 import { vertexShader } from '../util/shaders';
 
-interface InputProps {
-  mainColor: string;
-}
-
 interface ShaderCanvasProps {
   shaderData: string;
-  inputProps: InputProps;
+  shaderInputs: IShaderInput;
   size?: number;
   onClick?: () => void;
-  hasActiveReminders?: boolean;
-  hasUpcomingReminders?: boolean;
   isRunning?: boolean;
   className?: string;
 }
@@ -32,19 +27,15 @@ interface IProgramInfo {
     iTime: WebGLUniformLocation | null;
     iMouse: WebGLUniformLocation | null;
     mainColor: WebGLUniformLocation | null;
-    hasActiveReminders: WebGLUniformLocation | null;
-    hasUpcomingReminders: WebGLUniformLocation | null;
-    disableCenterDimming: WebGLUniformLocation | null;
+    data1: WebGLUniformLocation | null;
   };
 }
 
 export const ShaderCanvas = ({
   shaderData,
-  inputProps,
+  shaderInputs,
   size = 600,
   onClick,
-  hasActiveReminders = false,
-  hasUpcomingReminders = false,
   isRunning = true,
   className,
 }: ShaderCanvasProps) => {
@@ -52,6 +43,7 @@ export const ShaderCanvas = ({
   const animationRef = useRef<number>(0);
   const mousePositionRef = useRef<[number, number]>([0.5, 0.5]); // Store mouse position in ref instead of state
   const mainColorRef = useRef<[number, number, number]>([0.5, 0.5, 0.5]); // Store mouse position in ref instead of state
+  const data1Ref = useRef<number>(1); // Store mouse position in ref instead of state
   const programInfoRef = useRef<IProgramInfo | null>(null);
   const [isHovered, setIsHovered] = useState(false);
 
@@ -94,15 +86,7 @@ export const ShaderCanvas = ({
         iTime: gl.getUniformLocation(shaderProgram, 'iTime'),
         iMouse: gl.getUniformLocation(shaderProgram, 'iMouse'),
         mainColor: gl.getUniformLocation(shaderProgram, 'mainColor'),
-        hasActiveReminders: gl.getUniformLocation(shaderProgram, 'hasActiveReminders'),
-        hasUpcomingReminders: gl.getUniformLocation(
-          shaderProgram,
-          'hasUpcomingReminders',
-        ),
-        disableCenterDimming: gl.getUniformLocation(
-          shaderProgram,
-          'disableCenterDimming',
-        ),
+        data1: gl.getUniformLocation(shaderProgram, 'data1'),
       },
     };
 
@@ -122,6 +106,7 @@ export const ShaderCanvas = ({
       // Get the current mouse position from ref
       const mousePos = mousePositionRef.current;
       const mainColor = mainColorRef.current;
+      const data1 = data1Ref.current;
 
       drawScene(
         gl!,
@@ -130,10 +115,9 @@ export const ShaderCanvas = ({
         currentTime,
         canvas.width,
         canvas.height,
-        !!hasActiveReminders,
-        !!hasUpcomingReminders,
         mousePos, // Pass current mouse position from ref
         mainColor,
+        data1,
       );
       animationRef.current = requestAnimationFrame(render);
     };
@@ -147,7 +131,7 @@ export const ShaderCanvas = ({
         gl.deleteProgram(shaderProgram);
       }
     };
-  }, [size, hasActiveReminders, hasUpcomingReminders, shaderData, isRunning]);
+  }, [size, shaderData, isRunning]);
 
   // Draw the scene
   function drawScene(
@@ -157,10 +141,9 @@ export const ShaderCanvas = ({
     currentTime: number,
     width: number,
     height: number,
-    hasActiveReminders: boolean,
-    hasUpcomingReminders: boolean,
     mousePos: [number, number],
     mainColor: [number, number, number],
+    data1: number,
   ) {
     if (!programInfo) {
       return;
@@ -185,16 +168,8 @@ export const ShaderCanvas = ({
       mainColor[1],
       mainColor[2],
     );
-    gl.uniform1i(
-      programInfo.uniformLocations.hasActiveReminders,
-      hasActiveReminders ? 1 : 0,
-    );
-    gl.uniform1i(
-      programInfo.uniformLocations.hasUpcomingReminders,
-      hasUpcomingReminders ? 1 : 0,
-    );
-    // For the main shader, we keep center dimming enabled for reminder text readability
-    gl.uniform1i(programInfo.uniformLocations.disableCenterDimming, 0);
+
+    gl.uniform1f(programInfo.uniformLocations.data1, data1);
 
     // Set vertex position attribute
     gl.bindBuffer(gl.ARRAY_BUFFER, buffers.position);
@@ -235,11 +210,13 @@ export const ShaderCanvas = ({
   };
 
   useEffect(() => {
-    const mainColor = hexToRgb(inputProps.mainColor);
+    const mainColor = hexToRgb(shaderInputs.mainColor ?? '#f00');
     if (mainColor) {
       mainColorRef.current = [mainColor.r / 255, mainColor.g / 255, mainColor.b / 255];
     }
-  }, [inputProps]);
+
+    data1Ref.current = shaderInputs.data1;
+  }, [shaderInputs]);
 
   return (
     <canvas

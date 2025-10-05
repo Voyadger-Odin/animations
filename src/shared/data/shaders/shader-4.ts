@@ -1,11 +1,12 @@
-export default `
+// eslint-disable-next-line boundaries/element-types
+import { IShaderInput } from '@/entities/shader-input';
+
+export const SHADER_CODE: string = `
+
 precision mediump float;
 uniform vec2 iResolution;
 uniform float iTime;
 uniform vec2 iMouse;
-uniform bool hasActiveReminders;
-uniform bool hasUpcomingReminders;
-uniform bool disableCenterDimming;
 varying vec2 vTextureCoord;
 
 #define PI 3.14159265359
@@ -86,42 +87,11 @@ float lines(vec2 uv, float thickness, float distortion) {
     vec3 backgroundColor = vec3(0.0, 0.0, 0.0);
     vec3 lineColor;
 
-    if (hasActiveReminders) {
-        // Blue for active reminders
-        lineColor = vec3(0.2, 0.4, 1.0);
-    } else if (hasUpcomingReminders) {
-        // Green for upcoming reminders
-        lineColor = vec3(0.2, 1.0, 0.4);
-    } else {
-        // White for default
-        lineColor = vec3(1.0, 1.0, 1.0);
-    }
+    lineColor = vec3(1.0, 1.0, 1.0);
 
     vec3 finalColor = mix(backgroundColor, lineColor, line);
 
-    // Add subtle glow around mouse position
-    if (hasActiveReminders) {
-        finalColor += vec3(0.1, 0.2, 0.5) * mouseInfluence * line;
-    } else if (hasUpcomingReminders) {
-        finalColor += vec3(0.1, 0.5, 0.2) * mouseInfluence * line;
-    } else {
-        finalColor += vec3(0.1, 0.1, 0.1) * mouseInfluence * line;
-    }
-
     fragColor = vec4(finalColor, 1.0);
-
-    // Calculate distance from center for dimming the center
-    vec2 center = iResolution.xy * 0.5;
-    float dist = distance(fragCoord, center);
-    float radius = min(iResolution.x, iResolution.y) * 0.5;
-
-    // Create a dimming factor for the center area (30% of the radius)
-    float centerDim = disableCenterDimming ? 1.0 : smoothstep(radius * 0.3, radius * 0.5, dist);
-
-    // Apply center dimming only if not disabled
-    if (!disableCenterDimming) {
-        fragColor.rgb = mix(fragColor.rgb * 0.3, fragColor.rgb, centerDim);
-    }
 }
 
 void main() {
@@ -136,4 +106,10 @@ void main() {
     mainImage(color, fragCoord);
     gl_FragColor = color;
 }
+
 `;
+
+export const SHADER_INPUT: IShaderInput = {
+  mainColor: '#f00',
+  data1: 10,
+};

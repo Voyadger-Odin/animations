@@ -1,22 +1,10 @@
-import { Dispatch, SetStateAction } from 'react';
-
 import { cn } from '@/shared/lib/utils';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/shared/ui/tabs';
 import { InputPropsTab } from '@/widgets/sidebar/ui/input-props-tab';
 import { SamplesTab } from '@/widgets/sidebar/ui/samples-tab';
 import { ShaderCodeTab } from '@/widgets/sidebar/ui/shader-code-tab';
 
-export const Sidebar = ({
-  shaderData,
-  setShaderData,
-  mainColor,
-  setMainColor,
-}: {
-  shaderData: string;
-  setShaderData: Dispatch<SetStateAction<string>>;
-  mainColor: string;
-  setMainColor: Dispatch<SetStateAction<string>>;
-}) => {
+export const Sidebar = () => {
   return (
     <div className={'p-1 h-full overflow-hidden'}>
       <Tabs
@@ -35,13 +23,13 @@ export const Sidebar = ({
         </TabsList>
         <div className={'flex-1 w-full overflow-auto'}>
           <TabsContent value="samples">
-            <SamplesTab setShaderData={setShaderData} mainColor={mainColor} />
+            <SamplesTab />
           </TabsContent>
           <TabsContent value="input-props">
-            <InputPropsTab mainColor={mainColor} setMainColor={setMainColor} />
+            <InputPropsTab />
           </TabsContent>
           <TabsContent value="shader-code" className={'w-full h-full'}>
-            <ShaderCodeTab shaderData={shaderData} setShaderData={setShaderData} />
+            <ShaderCodeTab />
           </TabsContent>
         </div>
       </Tabs>
