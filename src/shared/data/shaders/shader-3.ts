@@ -1,25 +1,19 @@
-export default `
+// eslint-disable-next-line boundaries/element-types
+import { IShaderInput } from '@/entities/shader-input';
+
+export const SHADER_CODE: string = `
+
 precision mediump float;
 uniform vec2 iResolution;
 uniform float iTime;
 uniform vec2 iMouse;
-uniform bool hasActiveReminders;
-uniform bool hasUpcomingReminders;
-uniform bool disableCenterDimming;
 varying vec2 vTextureCoord;
-  void mainImage(out vec4 O, in vec2 fragCoord) {
+
+void mainImage(out vec4 O, in vec2 fragCoord) {
   O = vec4(0.0, 0.0, 0.0, 1.0);
   vec2 b = vec2(0.0, 0.2);
   vec2 p;
   mat2 R = mat2(1.0, 0.0, 0.0, 1.0); // Initial identity matrix
-
-  // Calculate distance from center for dimming the center
-  vec2 center = iResolution.xy * 0.5;
-  float dist = distance(fragCoord, center);
-  float radius = min(iResolution.x, iResolution.y) * 0.5;
-
-  // Create a dimming factor for the center area (30% of the radius)
-  float centerDim = disableCenterDimming ? 1.0 : smoothstep(radius * 0.3, radius * 0.5, dist);
 
   // Using a proper GLSL loop structure
   for(int i = 0; i < 20; i++) {
@@ -50,32 +44,18 @@ varying vec2 vTextureCoord;
       O += star;
     }
   }
-
-  // Adjust colors based on reminder state
-  if (hasActiveReminders) {
-    // Blue for active reminders
-    O.rgb = mix(O.rgb, vec3(0.2, 0.4, 1.0), 0.3);
-  } else if (hasUpcomingReminders) {
-    // Green for upcoming reminders
-    O.rgb = mix(O.rgb, vec3(0.2, 1.0, 0.4), 0.3);
-  }
-
-  // Apply center dimming only if not disabled
-  if (!disableCenterDimming) {
-    O.rgb = mix(O.rgb * 0.3, O.rgb, centerDim);
-  }
 }
 
 void main() {
   vec2 fragCoord = vTextureCoord * iResolution;
-
-  // Calculate distance from center for circular mask
-  vec2 center = iResolution * 0.5;
-  float dist = distance(fragCoord, center);
-  float radius = min(iResolution.x, iResolution.y) * 0.5;
-
   vec4 color;
-    mainImage(color, fragCoord);
-    gl_FragColor = color;
+  
+  mainImage(color, fragCoord);
+  gl_FragColor = color;
 }
 `;
+
+export const SHADER_INPUT: IShaderInput = {
+  mainColor: '#f00',
+  data1: 10,
+};

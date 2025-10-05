@@ -1,12 +1,13 @@
-export default `
+// eslint-disable-next-line boundaries/element-types
+import { IShaderInput } from '@/entities/shader-input';
+
+export const SHADER_CODE: string = `
+
 precision mediump float;
 uniform vec3 mainColor;
 uniform vec2 iResolution;
 uniform float iTime;
 uniform vec2 iMouse;
-uniform bool hasActiveReminders;
-uniform bool hasUpcomingReminders;
-uniform bool disableCenterDimming;
 varying vec2 vTextureCoord;
 
 // Ether by nimitz 2014 (twitter: @stormoid)
@@ -43,4 +44,10 @@ void main() {
     mainImage(color, fragCoord);
     gl_FragColor = color;
 }
+
 `;
+
+export const SHADER_INPUT: IShaderInput = {
+  mainColor: '#15005c',
+  data1: 10,
+};

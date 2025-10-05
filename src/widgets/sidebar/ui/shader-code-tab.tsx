@@ -1,20 +1,18 @@
-import { Dispatch, SetStateAction } from 'react';
-
+import { shaderCodeStore } from '@/entities/shader-code';
+import { useAppDispatch, useAppSelector } from '@/shared/lib/redux';
 import { CodeEditor } from '@/widgets/code-editor';
 
-interface ShaderCodeTabProps {
-  shaderData: string;
-  setShaderData: Dispatch<SetStateAction<string>>;
-}
+export const ShaderCodeTab = () => {
+  const dispatch = useAppDispatch();
+  const shaderCode = useAppSelector(shaderCodeStore.selectors.shaderCodeBaseSelector);
 
-export const ShaderCodeTab = ({ shaderData, setShaderData }: ShaderCodeTabProps) => {
-  const handleInputShader = (value: string) => {
-    setShaderData(value);
+  const handleInputShader = (code: string) => {
+    dispatch(shaderCodeStore.thunks.setShaderCode(code));
   };
 
   return (
     <div className={'w-full h-full'}>
-      <CodeEditor value={shaderData} onChange={handleInputShader} />
+      <CodeEditor value={shaderCode.code} onChange={handleInputShader} />
     </div>
   );
 };
