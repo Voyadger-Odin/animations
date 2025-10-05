@@ -6,6 +6,7 @@
     color: #ffffff !important;
     font-size: 10pt !important;
     font-family: 'JetBrainsMono', monospace !important;
+    cursor: text;
 }
 
 .cm-gutters {
